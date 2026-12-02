@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
+import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 import { Coffee } from './entities/coffee.entity.js';
 
 @Injectable()
@@ -25,7 +27,7 @@ export class CoffeesService {
     return coffee;
   }
 
-  create(createCoffeeDto: any) {
+  create(createCoffeeDto: CreateCoffeeDto) {
     const coffee: Coffee = {
       id: this.nextId++,
       name: createCoffeeDto.name,
@@ -36,7 +38,7 @@ export class CoffeesService {
     return coffee;
   }
 
-  update(id: string, updateCoffeeDto: any) {
+  update(id: string, updateCoffeeDto: UpdateCoffeeDto) {
     const coffee = this.findOne(id);
     Object.assign(coffee, updateCoffeeDto);
     return coffee;

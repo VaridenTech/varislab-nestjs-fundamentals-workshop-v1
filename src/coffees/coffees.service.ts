@@ -13,11 +13,15 @@ export class CoffeesService {
       skip: offset,
       take: limit,
       orderBy: { id: 'asc' },
+      include: { flavors: true },
     });
   }
 
   async findOne(id: number) {
-    const coffee = await this.prisma.coffee.findUnique({ where: { id } });
+    const coffee = await this.prisma.coffee.findUnique({
+      where: { id },
+      include: { flavors: true },
+    });
     if (!coffee) {
       throw new NotFoundException(`Coffee #${id} not found`);
     }
@@ -25,19 +29,43 @@ export class CoffeesService {
   }
 
   create(createCoffeeDto: CreateCoffeeDto) {
-    return this.prisma.coffee.create({ data: createCoffeeDto });
+    const { flavors, ...coffeeData } = createCoffeeDto;
+    return this.prisma.coffee.create({
+      data: {
+        ...coffeeData,
+        flavors: {
+          connectOrCreate: this.connectOrCreateFlavors(flavors),
+        },
+      },
+      include: { flavors: true },
+    });
   }
 
   async update(id: number, updateCoffeeDto: UpdateCoffeeDto) {
     await this.findOne(id);
+    const { flavors, ...coffeeData } = updateCoffeeDto;
     return this.prisma.coffee.update({
       where: { id },
-      data: updateCoffeeDto,
+      data: {
+        ...coffeeData,
+        flavors: flavors && {
+          set: [],
+          connectOrCreate: this.connectOrCreateFlavors(flavors),
+        },
+      },
+      include: { flavors: true },
     });
   }
 
   async remove(id: number) {
     await this.findOne(id);
     return this.prisma.coffee.delete({ where: { id } });
+  }
+
+  private connectOrCreateFlavors(names: string[]) {
+    return names.map((name) => ({
+      where: { name },
+      create: { name },
+    }));
   }
 }

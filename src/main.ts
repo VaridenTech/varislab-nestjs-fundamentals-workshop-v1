@@ -1,5 +1,5 @@
-import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 
@@ -13,6 +13,7 @@ async function bootstrap() {
     }),
   );
   app.enableShutdownHooks();
-  await app.listen(process.env.PORT ?? 3000);
+  const config = app.get(ConfigService);
+  await app.listen(config.get<string>('PORT') ?? 3000);
 }
 await bootstrap();

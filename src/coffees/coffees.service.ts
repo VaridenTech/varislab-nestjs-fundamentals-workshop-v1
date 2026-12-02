@@ -19,8 +19,8 @@ export class CoffeesService {
     return this.coffees;
   }
 
-  findOne(id: string) {
-    const coffee = this.coffees.find((item) => item.id === +id);
+  findOne(id: number) {
+    const coffee = this.coffees.find((item) => item.id === id);
     if (!coffee) {
       throw new NotFoundException(`Coffee #${id} not found`);
     }
@@ -38,13 +38,13 @@ export class CoffeesService {
     return coffee;
   }
 
-  update(id: string, updateCoffeeDto: UpdateCoffeeDto) {
+  update(id: number, updateCoffeeDto: UpdateCoffeeDto) {
     const coffee = this.findOne(id);
     Object.assign(coffee, updateCoffeeDto);
     return coffee;
   }
 
-  remove(id: string) {
+  remove(id: number) {
     const coffee = this.findOne(id);
     this.coffees = this.coffees.filter((item) => item.id !== coffee.id);
     return coffee;

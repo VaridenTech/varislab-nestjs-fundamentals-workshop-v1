@@ -1,26 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
-import { Coffee } from './entities/coffee.entity.js';
 
 @Injectable()
 export class CoffeesService {
-  private coffees: Coffee[] = [
-    {
-      id: 1,
-      name: 'Shipwreck Roast',
-      brand: 'Buddy Brew',
-      flavors: ['chocolate', 'vanilla'],
-    },
-  ];
-  private nextId = 2;
+  constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
-    return this.coffees;
+    return this.prisma.coffee.findMany();
   }
 
-  findOne(id: number) {
-    const coffee = this.coffees.find((item) => item.id === id);
+  async findOne(id: number) {
+    const coffee = await this.prisma.coffee.findUnique({ where: { id } });
     if (!coffee) {
       throw new NotFoundException(`Coffee #${id} not found`);
     }
@@ -28,25 +20,19 @@ export class CoffeesService {
   }
 
   create(createCoffeeDto: CreateCoffeeDto) {
-    const coffee: Coffee = {
-      id: this.nextId++,
-      name: createCoffeeDto.name,
-      brand: createCoffeeDto.brand,
-      flavors: createCoffeeDto.flavors,
-    };
-    this.coffees.push(coffee);
-    return coffee;
+    return this.prisma.coffee.create({ data: createCoffeeDto });
   }
 
-  update(id: number, updateCoffeeDto: UpdateCoffeeDto) {
-    const coffee = this.findOne(id);
-    Object.assign(coffee, updateCoffeeDto);
-    return coffee;
+  async update(id: number, updateCoffeeDto: UpdateCoffeeDto) {
+    await this.findOne(id);
+    return this.prisma.coffee.update({
+      where: { id },
+      data: updateCoffeeDto,
+    });
   }
 
-  remove(id: number) {
-    const coffee = this.findOne(id);
-    this.coffees = this.coffees.filter((item) => item.id !== coffee.id);
-    return coffee;
+  async remove(id: number) {
+    await this.findOne(id);
+    return this.prisma.coffee.delete({ where: { id } });
   }
 }

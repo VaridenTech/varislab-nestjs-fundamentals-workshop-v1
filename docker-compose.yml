@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:18
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_PASSWORD: pass123
+    volumes:
+      - iluvcoffee_data:/var/lib/postgresql
+
+volumes:
+  iluvcoffee_data:
